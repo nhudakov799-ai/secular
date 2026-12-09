@@ -77,22 +77,16 @@ def resolve_code(connection, value):
 def render_progress(history):
     current_stage = history[0][0]
     recorded_by_stage = dict(reversed(history))
-    current_index = (
-        DELIVERY_STAGES.index(current_stage)
-        if current_stage in DELIVERY_STAGES else None
-    )
     rows = []
-    for index, stage in enumerate(DELIVERY_STAGES):
+    for number, stage in enumerate(DELIVERY_STAGES, start=1):
+        if stage not in recorded_by_stage:
+            continue
         label = html.escape(STAGES[stage])
         selected = ' aria-current="step"' if stage == current_stage else ""
-        if stage in recorded_by_stage:
-            recorded = recorded_by_stage[stage]
-            detail = datetime.fromisoformat(recorded).strftime("%d.%m.%Y") if recorded else "Отмечено"
-        elif current_index is not None and index > current_index:
-            detail = "Ожидается"
-        else:
-            detail = "Этап не отмечен"
-        rows.append(f"<li{selected}>{label}<small>{detail}</small></li>")
+        recorded = recorded_by_stage[stage]
+        date = datetime.fromisoformat(recorded).strftime("%d.%m.%Y") if recorded else ""
+        stamp = f"<small>{date}</small>" if date else ""
+        rows.append(f'<li value="{number}"{selected}>{label}{stamp}</li>')
     status_text = html.escape(STAGES[current_stage])
     return (
         "<article><h2>Этапы доставки</h2>"
