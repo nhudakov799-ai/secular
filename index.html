@@ -273,7 +273,11 @@ footer .ip{display:inline-block;margin-top:8px;color:var(--fg);font-weight:700;l
 .cond-note{margin-top:16px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:14px}
 
 /* reviews */
-.reviews{overflow:hidden}.review-proof{display:flex;align-items:center;gap:18px;margin:-18px 0 32px;padding:22px 26px;border:1px solid var(--line);border-radius:20px;background:var(--bg2)}.review-proof strong{font-family:var(--display);font-size:clamp(32px,5vw,48px);line-height:1;color:var(--acc);white-space:nowrap}.review-proof span{color:#c9c5be;font-size:15px;line-height:1.5}@media(max-width:600px){.review-proof{gap:14px;padding:18px}.review-proof span{font-size:14px}}
+.reviews{overflow:hidden}
+.review-proof{display:flex;align-items:center;gap:18px;margin:-18px 0 32px;padding:22px 26px;border:1px solid var(--line);border-radius:20px;background:var(--bg2)}
+.review-proof strong{font-family:var(--display);font-size:clamp(32px,5vw,48px);line-height:1;color:var(--acc);white-space:nowrap}
+.review-proof span{color:#c9c5be;font-size:15px;line-height:1.5}
+@media(max-width:600px){.review-proof{gap:14px;padding:18px}.review-proof span{font-size:14px}}
 .rv-rows{display:flex;flex-direction:column;gap:16px;margin:0 calc(var(--pad)*-1);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .rv-track{display:flex;gap:16px;width:max-content;animation:marq 70s linear infinite}
 .rv-row.rev .rv-track{animation-direction:reverse;animation-duration:80s}
@@ -359,6 +363,18 @@ footer .ip{display:inline-block;margin-top:8px;color:var(--fg);font-weight:700;l
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+#calculator{margin-top:16px;scroll-margin-top:85px}
+.estimate-fields,.estimate-result{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.estimate-fields label{display:grid;gap:7px;min-width:0;font-weight:700}
+.estimate-fields input,.estimate-fields select{width:100%;min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit;color-scheme:dark}
+.estimate-fields :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.estimate-result{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.estimate-result[hidden]{display:none}
+.estimate-result dt{color:#c9c5be;font-size:14px}
+.estimate-result dd{font-weight:800;font-size:21px}
+.estimate-result .estimate-total dd{color:var(--acc)}
+#calculator .btn{margin-top:16px}
+@media(max-width:600px){.estimate-fields{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -428,6 +444,7 @@ footer .ip{display:inline-block;margin-top:8px;color:var(--fg);font-weight:700;l
     <div class="stat"><strong><span class="count" data-to="1200">0</span>+</strong><span>подписчиков в канале</span></div>
     <div class="stat"><strong><span class="count" data-to="100">0</span>%</strong><span>оригинальные вещи</span></div>
   </div>
+  <div class="scroll-hint">Листай</div>
 </header>
 
 <div class="marquee-zone">
@@ -534,6 +551,28 @@ footer .ip{display:inline-block;margin-top:8px;color:var(--fg);font-weight:700;l
   <div class="tabs reveal" id="tariffTabs" role="tablist"></div>
   <div class="tpanel" id="tariffPanel"></div>
 
+  <div class="tcard" id="calculator">
+    <h3>Калькулятор стоимости</h3>
+    <div class="estimate-fields">
+      <label>Страна выкупа <select id="estimateCountry"></select></label>
+      <label><span id="estimatePriceLabel">Цена товара</span>
+        <input id="estimatePrice" type="number" inputmode="decimal" min="0.01" max="1000000000" step="any" placeholder="Например, 500">
+      </label>
+      <label>Маршрут доставки <select id="estimateRoute"></select></label>
+      <label>Вес посылки, кг
+        <input id="estimateWeight" type="number" inputmode="decimal" min="0.01" max="1000" step="any" placeholder="Например, 1,5">
+      </label>
+    </div>
+    <dl id="estimateResult" class="estimate-result" aria-live="polite" hidden>
+      <div><dt>Товар по курсу сайта</dt><dd id="estimateProduct"></dd></div>
+      <div><dt>Комиссия за выкуп</dt><dd id="estimateFee"></dd></div>
+      <div><dt>Доставка по маршруту</dt><dd id="estimateDelivery"></dd></div>
+      <div class="estimate-total"><dt>Предварительный итог</dt><dd id="estimateTotal"></dd></div>
+    </dl>
+    <p class="tnote">Фактическую стоимость доставки уточним после взвешивания. Доставка магазина, таможенные расходы и СДЭК по России оплачиваются отдельно, если применяются.</p>
+    <a class="btn btn-ghost" href="https://t.me/BalenciagaPariz" target="_blank" rel="noopener"><span>Уточнить стоимость у менеджера</span></a>
+  </div>
+
   <div class="conds">
     <article class="cond reveal">
       <span class="cond-num">01</span>
@@ -593,7 +632,8 @@ footer .ip{display:inline-block;margin-top:8px;color:var(--fg);font-weight:700;l
     </div>
     <a class="btn btn-ghost magnetic reveal" href="https://vk.com/wall1079913477_1" target="_blank" rel="noopener"><span>Все отзывы во ВКонтакте <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
   </div>
-  <div class="review-proof reveal"><strong>500+</strong><span>успешных выкупов с зарубежных онлайн-платформ</span></div><div class="rv-rows">
+  <div class="review-proof reveal"><strong>500+</strong><span>успешных выкупов с зарубежных онлайн-платформ</span></div>
+  <div class="rv-rows">
     <div class="rv-row"><div class="rv-track" id="rv1"></div></div>
     <div class="rv-row rev"><div class="rv-track" id="rv2"></div></div>
   </div>
@@ -794,6 +834,67 @@ const markets=[
   };
   tariffs.forEach((t,i)=>{const b=document.createElement('button');b.className='tab';b.type='button';b.setAttribute('role','tab');b.innerHTML=flagSVG(t.f,22)+t.name;b.onclick=()=>showTariff(i);tTabs.appendChild(b)});
   showTariff(0);
+
+  // The estimate and the tariff cards use the same published prices.
+  const estimateCountry = document.getElementById('estimateCountry');
+  const estimateRoute = document.getElementById('estimateRoute');
+  const estimatePrice = document.getElementById('estimatePrice');
+  const estimateWeight = document.getElementById('estimateWeight');
+  const estimateResult = document.getElementById('estimateResult');
+  const currencies = {cn:'CNY', jp:'JPY', us:'USD', kr:'KRW', eu:'EUR'};
+  const readAmount = text => Number(text.replace(/[^0-9,]/g, '').replace(',', '.'));
+  const roundMoney = amount => Math.round((amount + Number.EPSILON) * 100) / 100;
+  const money = (amount, currency = 'RUB') =>
+    new Intl.NumberFormat('ru-RU', {style:'currency', currency, maximumFractionDigits:2, minimumFractionDigits:0}).format(amount);
+  const showEstimate = () => {
+    const tariff = tariffs[Number(estimateCountry.value)];
+    const price = estimatePrice.valueAsNumber;
+    const weight = estimateWeight.valueAsNumber;
+    if (!Number.isFinite(price) || !estimatePrice.validity.valid) {
+      estimateResult.hidden = true;
+      return;
+    }
+    const rate = readAmount(tariff.rate.split('=')[0]);
+    const product = roundMoney(price * rate);
+    const fee = product > 20000
+      ? roundMoney(product * readAmount(tariff.pct) / 100)
+      : readAmount(tariff.comm);
+    const route = tariff.rows[Number(estimateRoute.value)];
+    let deliveryText = 'Уточнит менеджер';
+    let totalText = money(product + fee) + ' + доставка';
+    if (route && Number.isFinite(weight) && estimateWeight.validity.valid) {
+      const rowPrice = route[2];
+      const byn = rowPrice.includes('BYN');
+      const express = rowPrice.includes('¥');
+      const delivery = roundMoney(weight * readAmount(rowPrice) * (express ? rate : 1));
+      deliveryText = money(delivery, byn ? 'BYN' : 'RUB');
+      totalText = byn ? money(product + fee) + ' + ' + deliveryText : money(product + fee + delivery);
+    } else if (route) {
+      deliveryText = 'Укажите вес';
+    }
+    document.getElementById('estimateProduct').textContent = money(product);
+    document.getElementById('estimateFee').textContent = money(fee);
+    document.getElementById('estimateDelivery').textContent = deliveryText;
+    document.getElementById('estimateTotal').textContent = totalText;
+    estimateResult.hidden = false;
+  };
+  const showEstimateRoutes = () => {
+    const tariff = tariffs[Number(estimateCountry.value)];
+    document.getElementById('estimatePriceLabel').textContent = 'Цена товара, ' + currencies[tariff.f];
+    estimateRoute.replaceChildren(...tariff.rows.map(([city, days, price, tag], i) =>
+      new Option([city, days, price, tag].filter(Boolean).join(' · '), i)));
+    estimateRoute.add(new Option('Другой маршрут', 'other'));
+    showEstimate();
+  };
+  tariffs.forEach((tariff, i) => estimateCountry.add(new Option(tariff.name, i)));
+  estimateCountry.addEventListener('change', () => {
+    estimatePrice.value = '';
+    showEstimateRoutes();
+  });
+  estimateRoute.addEventListener('change', showEstimate);
+  estimatePrice.addEventListener('input', showEstimate);
+  estimateWeight.addEventListener('input', showEstimate);
+  showEstimateRoutes();
 
   /* reviews (со страницы отзывов во ВКонтакте) */
   const reviews=[
