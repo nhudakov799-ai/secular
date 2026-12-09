@@ -68,7 +68,9 @@ nav.solid{background:rgba(10,10,11,.72);backdrop-filter:blur(14px);-webkit-backd
 .mobile-menu a{font-family:var(--display);font-size:clamp(30px,9vw,48px);font-weight:600;opacity:0;transform:translateY(30px);transition:opacity .5s,transform .5s}
 .menu-open .mobile-menu a{opacity:1;transform:none}
 .mobile-menu a:nth-child(2){transition-delay:.05s}.mobile-menu a:nth-child(3){transition-delay:.1s}.mobile-menu a:nth-child(4){transition-delay:.15s}.mobile-menu a:nth-child(5){transition-delay:.2s}.mobile-menu a:nth-child(6){transition-delay:.25s}.mobile-menu a:nth-child(7){transition-delay:.3s}.mobile-menu a:nth-child(8){transition-delay:.35s}
-.mobile-menu .btn{margin-top:28px;align-self:flex-start;font-family:var(--body);font-size:16px}
+.mobile-menu{overflow-y:auto;justify-content:safe center;padding-block:70px 20px}
+.mobile-menu a:not(.btn){font-size:clamp(22px,6.8vw,40px)}
+.mobile-menu .btn{margin-top:16px;align-self:flex-start;font-family:var(--body);font-size:16px}
 
 /* hero */
 .hero{min-height:100vh;min-height:100svh;padding:120px var(--pad) 40px;display:grid;grid-template-rows:1fr auto;position:relative;overflow:hidden}
@@ -389,6 +391,7 @@ footer .ip{display:inline-block;margin-top:8px;color:var(--fg);font-weight:700;l
     <a href="#countries">Страны</a>
     <a href="#markets">Площадки</a>
     <a href="#tariffs">Тарифы</a>
+    <a href="https://secular.online/tracking/">Отследить заказ</a>
     <a href="#reviews">Отзывы</a>
     <a href="#contacts">Контакты</a>
   </div>
@@ -402,6 +405,7 @@ footer .ip{display:inline-block;margin-top:8px;color:var(--fg);font-weight:700;l
   <a href="#markets">Площадки</a>
   <a href="#tariffs">Тарифы</a>
   <a href="#how">Как заказать</a>
+  <a href="https://secular.online/tracking/">Отследить заказ</a>
   <a href="#reviews">Отзывы</a>
   <a href="#contacts">Контакты</a>
   <a class="btn btn-acc" href="https://t.me/BalenciagaPariz" target="_blank" rel="noopener"><span>Написать менеджеру</span></a>
@@ -614,6 +618,7 @@ footer .ip{display:inline-block;margin-top:8px;color:var(--fg);font-weight:700;l
       <h2 class="split">Четыре <span class="outline">шага</span></h2>
     </div>
   </div>
+  <a class="btn btn-ghost" style="margin-bottom:24px" href="https://secular.online/tracking/"><span>Отследить заказ по коду</span></a>
   <div class="steps reveal" id="steps">
     <div class="steps-line"><i></i></div>
     <div class="step"><h4>Выберите вещь</h4><p>В <a href="https://t.me/SecularRussia" target="_blank" rel="noopener">канале SECULAR</a> или пришлите <a href="https://t.me/BalenciagaPariz" target="_blank" rel="noopener">@BalenciagaPariz</a> ссылку либо фото, размер, бюджет и состояние.</p></div>
