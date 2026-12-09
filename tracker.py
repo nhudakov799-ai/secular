@@ -22,6 +22,7 @@ STAGES = {
     "cancelled": "Отменён",
 }
 CODE = re.compile(r"[A-F0-9]{24}")
+CLIENT_CODE = re.compile(r"[A-Za-z0-9]{15}")
 
 
 def database():
@@ -33,6 +34,9 @@ def database():
         recorded TEXT NOT NULL
     )""")
     connection.execute("CREATE INDEX IF NOT EXISTS events_code ON events(code, id)")
+    connection.execute("""CREATE TABLE IF NOT EXISTS client_codes (
+        client_code TEXT PRIMARY KEY, order_code TEXT NOT NULL UNIQUE
+    )""")
     connection.commit()
     return connection
 
@@ -56,6 +60,17 @@ def display_code(code):
 
 def normalize(code):
     return code.strip().upper().replace("-", "")
+
+
+def resolve_code(connection, value):
+    value = value.strip()
+    if CLIENT_CODE.fullmatch(value):
+        result = connection.execute(
+            "SELECT order_code FROM client_codes WHERE client_code = ?", (value,),
+        ).fetchone()
+        return result[0] if result else None
+    code = normalize(value)
+    return code if CODE.fullmatch(code) else None
 
 
 def page(result):
@@ -96,17 +111,15 @@ def app(env, start_response):
             start_response("413 Payload Too Large", [])
             return [b""]
         data = parse_qs(env["wsgi.input"].read(int(size)).decode("ascii", "replace"))
-        code = normalize(data.get("code", [""])[0])
-        if CODE.fullmatch(code):
-            with closing(database()) as connection:
-                history = events(connection, code)
-        else:
-            history = []
+        with closing(database()) as connection:
+            code = resolve_code(connection, data.get("code", [""])[0])
+            history = events(connection, code) if code else []
         if history:
             rows = ""
             for stage, recorded in history:
-                date = datetime.fromisoformat(recorded).strftime("%d.%m.%Y")
-                rows += f"<li>{html.escape(STAGES[stage])}<small>{date}</small></li>"
+                date = datetime.fromisoformat(recorded).strftime("%d.%m.%Y") if recorded else ""
+                stamp = f"<small>{date}</small>" if date else ""
+                rows += f"<li>{html.escape(STAGES[stage])}{stamp}</li>"
             result = f"<article><h2>История заказа</h2><ol>{rows}</ol></article>"
         else:
             result = "<article><p>Заказ не найден. Проверьте код или уточните его у менеджера.</p></article>"
