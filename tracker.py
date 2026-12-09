@@ -18,9 +18,10 @@ STAGES = {
     "transit": "В пути в Россию",
     "russia": "На складе в России",
     "cdek": "Передан в СДЭК",
-    "delivered": "Получен",
-    "cancelled": "Отменён",
+    "delivered": "Заказ получен",
 }
+DELIVERY_STAGES = tuple(STAGES)
+STAGES["cancelled"] = "Заказ отменён"
 CODE = re.compile(r"[A-F0-9]{24}")
 CLIENT_CODE = re.compile(r"[A-Za-z0-9]{15}")
 
@@ -73,6 +74,33 @@ def resolve_code(connection, value):
     return code if CODE.fullmatch(code) else None
 
 
+def render_progress(history):
+    current_stage = history[0][0]
+    recorded_by_stage = dict(reversed(history))
+    current_index = (
+        DELIVERY_STAGES.index(current_stage)
+        if current_stage in DELIVERY_STAGES else None
+    )
+    rows = []
+    for index, stage in enumerate(DELIVERY_STAGES):
+        label = html.escape(STAGES[stage])
+        selected = ' aria-current="step"' if stage == current_stage else ""
+        if stage in recorded_by_stage:
+            recorded = recorded_by_stage[stage]
+            detail = datetime.fromisoformat(recorded).strftime("%d.%m.%Y") if recorded else "Отмечено"
+        elif current_index is not None and index > current_index:
+            detail = "Ожидается"
+        else:
+            detail = "Этап не отмечен"
+        rows.append(f"<li{selected}>{label}<small>{detail}</small></li>")
+    status_text = html.escape(STAGES[current_stage])
+    return (
+        "<article><h2>Этапы доставки</h2>"
+        f"<p>Текущий статус: <strong>{status_text}</strong></p>"
+        f"<ol>{''.join(rows)}</ol></article>"
+    )
+
+
 def page(result):
     return f"""<!doctype html>
 <html lang="ru"><head><meta charset="UTF-8">
@@ -87,6 +115,7 @@ p,small{{color:#b7b2aa}}form,article{{background:#121214;border:1px solid #30303
 label{{display:block;font-weight:700;margin-bottom:8px}}input,button{{font:inherit;border-radius:12px;padding:11px 14px}}input{{width:100%;color:#fff;background:#0a0a0b;border:1px solid #555}}
 button{{background:#ff2a2a;color:#080808;border:0;font-weight:800;margin-top:14px;cursor:pointer}}
 ol{{padding-left:22px}}li{{margin:10px 0}}li::marker{{color:#ff2a2a}}small{{display:block}}
+li[aria-current="step"]{{font-weight:800}}li[aria-current="step"] small{{font-weight:400}}
 </style></head>
 <body><main><header><a href="/">SECULAR</a></header>
 <h1>Отследить заказ</h1><p>Введите код, который менеджер прислал после оформления.</p>
@@ -115,12 +144,7 @@ def app(env, start_response):
             code = resolve_code(connection, data.get("code", [""])[0])
             history = events(connection, code) if code else []
         if history:
-            rows = ""
-            for stage, recorded in history:
-                date = datetime.fromisoformat(recorded).strftime("%d.%m.%Y") if recorded else ""
-                stamp = f"<small>{date}</small>" if date else ""
-                rows += f"<li>{html.escape(STAGES[stage])}{stamp}</li>"
-            result = f"<article><h2>История заказа</h2><ol>{rows}</ol></article>"
+            result = render_progress(history)
         else:
             result = "<article><p>Заказ не найден. Проверьте код или уточните его у менеджера.</p></article>"
     elif env["REQUEST_METHOD"] != "GET":
