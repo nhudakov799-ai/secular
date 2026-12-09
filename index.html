@@ -45,7 +45,11 @@ nav.solid{background:rgba(10,10,11,.72);backdrop-filter:blur(14px);-webkit-backd
 .logo{font-family:var(--display);font-weight:800;letter-spacing:.08em;font-size:18px;display:flex;align-items:center;gap:10px}
 .logo b{width:10px;height:10px;background:var(--acc);border-radius:50%;animation:pulse 2s infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,42,42,.6)}50%{box-shadow:0 0 0 8px rgba(255,42,42,0)}}
-.links{display:flex;gap:32px;font-size:14px;color:var(--mute)}
+.links{display:flex;gap:clamp(16px,2vw,32px);font-size:14px;color:var(--mute)}
+.nav-actions{display:flex;align-items:center;gap:12px}
+.nav-track{border:1px solid var(--line);border-radius:999px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;white-space:nowrap;font-size:14px;font-weight:700}
+.nav-track:hover{border-color:var(--acc)}
+.nav-track:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 .links a{position:relative;transition:color .3s}
 .links a::after{content:"";position:absolute;left:0;bottom:-4px;height:1px;width:100%;background:var(--acc);transform:scaleX(0);transform-origin:right;transition:transform .4s}
 .links a:hover{color:var(--fg)}
@@ -326,9 +330,18 @@ footer .ip{display:inline-block;margin-top:8px;color:var(--fg);font-weight:700;l
 
 
 }
+@media (max-width:960px){
+  nav{gap:8px}
+  .links,.nav-order{display:none}
+  .nav-actions{gap:8px}
+  .nav-track{font-size:13px;padding-inline:10px}
+  .burger{display:block;flex-shrink:0}
+}
+@media (max-width:360px){
+  .logo{font-size:15px;gap:6px}
+  .nav-track{font-size:12px;padding-inline:8px}
+}
 @media (max-width:760px){
-  .links,nav>.btn{display:none}
-  .burger{display:block}
   .hero{padding-top:88px}
   .stats{margin-top:20px}
 
@@ -385,12 +398,14 @@ footer .ip{display:inline-block;margin-top:8px;color:var(--fg);font-weight:700;l
     <a href="#services">Услуги</a>
     <a href="#markets">Площадки</a>
     <a href="#tariffs">Тарифы</a>
-    <a href="#track-order">Отследить заказ</a>
     <a href="#reviews">Отзывы</a>
     <a href="#contacts">Контакты</a>
   </div>
-  <a class="btn btn-acc magnetic" href="https://t.me/BalenciagaPariz" target="_blank" rel="noopener"><span>Оформить заказ</span></a>
-  <button class="burger" id="burger" aria-label="Меню"><i></i><i></i></button>
+  <div class="nav-actions">
+    <a class="nav-track" href="#track-order">Отследить заказ</a>
+    <a class="btn btn-acc magnetic nav-order" href="https://t.me/BalenciagaPariz" target="_blank" rel="noopener"><span>Оформить заказ</span></a>
+    <button class="burger" id="burger" aria-label="Меню"><i></i><i></i></button>
+  </div>
 </nav>
 
 <div class="mobile-menu" id="mobileMenu">
@@ -398,7 +413,6 @@ footer .ip{display:inline-block;margin-top:8px;color:var(--fg);font-weight:700;l
   <a href="#markets">Площадки</a>
   <a href="#tariffs">Тарифы</a>
   <a href="#how">Как заказать</a>
-  <a href="#track-order">Отследить заказ</a>
   <a href="#reviews">Отзывы</a>
   <a href="#contacts">Контакты</a>
   <a class="btn btn-acc" href="https://t.me/BalenciagaPariz" target="_blank" rel="noopener"><span>Написать менеджеру</span></a>
@@ -417,7 +431,7 @@ footer .ip{display:inline-block;margin-top:8px;color:var(--fg);font-weight:700;l
       </h1>
       <div class="cta-row fade d3">
         <a class="btn btn-acc magnetic" href="https://t.me/BalenciagaPariz" target="_blank" rel="noopener"><span>Оформить заказ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-        <a class="btn btn-ghost magnetic" href="https://t.me/SecularRussia" target="_blank" rel="noopener"><span>Телеграм-канал <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        <a class="btn btn-ghost magnetic" href="#calculator"><span>Рассчитать стоимость <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
       </div>
     </div>
 
